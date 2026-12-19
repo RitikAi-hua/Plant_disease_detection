@@ -1,3 +1,4 @@
+
 import React from "react";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -5,7 +6,7 @@ import {
   ShieldCheck, ArrowUpRight, CheckCircle2, AlertCircle, LoaderCircle,
   X, RotateCcw, FileImage, ChevronDown, Menu, Info
 } from "lucide-react";
-
+import History from "./History";
 const API_URL = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
 const PREDICT_PATH = import.meta.env.VITE_PREDICT_PATH || "/predict";
 const UPLOAD_FIELD = import.meta.env.VITE_UPLOAD_FIELD || "file";
@@ -52,6 +53,7 @@ function isProbablyHealthy(label) {
 }
 
 function App() {
+  const [historyKey, setHistoryKey] = useState(0);   // >>> NEW: used to refresh history
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState("");
   const [result, setResult] = useState(null);
@@ -120,6 +122,7 @@ function App() {
       }
       setResult(normalizePrediction(payload));
       setApiState("connected");
+      setHistoryKey((k) => k + 1);   // >>> NEW: reloads the history table
     } catch (err) {
       setApiState("error");
       setError(
@@ -150,8 +153,8 @@ function App() {
         </a>
 
         <nav className="hidden items-center gap-9 md:flex" aria-label="Main navigation">
-          {["Home", "How it works", "About"].map((item) => (
-            <a key={item} href={item === "Home" ? "#home" : item === "How it works" ? "#how-it-works" : "#about"}
+          {["Home", "History", "How it works", "About"].map((item) => (
+            <a key={item} href={item === "Home" ? "#home" :item=="History"? "#history" : item === "How it works" ? "#how-it-works" : "#about"}
               onClick={() => setActiveNav(item)}
               className={`text-sm font-semibold transition-colors hover:text-leaf ${activeNav === item ? "text-forest" : "text-forest/55"}`}>
               {item}
@@ -176,7 +179,7 @@ function App() {
 
       {mobileMenu && (
         <nav className="relative z-20 mx-5 mb-4 flex flex-col gap-1 rounded-2xl border border-line bg-white p-3 shadow-soft md:hidden">
-          {[["Home", "#home"], ["How it works", "#how-it-works"], ["About", "#about"], ["Start a scan", "#scanner"]].map(([text, href]) => (
+          {[["Home", "#home"],["History", "#history"], ["How it works", "#how-it-works"], ["About", "#about"], ["Start a scan", "#scanner"]].map(([text, href]) => (
             <a key={text} href={href} onClick={() => { setActiveNav(text); setMobileMenu(false); }}
               className="rounded-xl px-4 py-3 text-sm font-semibold hover:bg-pale">{text}</a>
           ))}
@@ -399,6 +402,17 @@ function App() {
                 </div>
               )}
             </div>
+          </div>
+        </section>
+
+        {/* >>> NEW: history section */}
+        <section id="history" className="scroll-mt-8 pb-20 md:pb-28">
+          <div className="mb-8">
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-leaf">Your records</p>
+            <h2 className="font-serif text-4xl font-bold tracking-tight sm:text-5xl">Recent scans.</h2>
+          </div>
+          <div className="overflow-x-auto rounded-[32px] border border-line bg-white p-4 shadow-soft sm:p-6">
+            <History key={historyKey} />
           </div>
         </section>
 

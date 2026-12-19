@@ -16,3 +16,11 @@ dist/
 # Ignore duplicate root-level model and class files
 /mobilenetv2_best.keras
 /class_names.json
+
+# Large local CLIP weights (downloaded via download.py during Docker build)
+models/clip/
+
+# Local SQLite database files
+verdantscan.db
+verdantscan.db-shm
+verdantscan.db-wal
